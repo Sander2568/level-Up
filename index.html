@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sander's Level Up</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a3f;
+    --green: #39ff8a;
+    --green-dim: #1a4a30;
+    --blue: #4a9eff;
+    --gold: #ffd700;
+    --red: #ff4a4a;
+    --text: #e8e8f0;
+    --muted: #666680;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 20px 16px 40px;
+    max-width: 420px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px;
+    left: -100px;
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(57,255,138,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    bottom: -100px;
+    right: -100px;
+    width: 350px;
+    height: 350px;
+    background: radial-gradient(circle, rgba(74,158,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .content { position: relative; z-index: 1; }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 24px;
+    animation: fadeDown 0.5s ease;
+  }
+
+  .greeting { font-size: 13px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .name { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700; color: var(--text); }
+  .date-badge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .date-badge .day-num { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); display: block; line-height: 1; }
+
+  /* LEVEL CARD */
+  .level-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease 0.1s both;
+  }
+
+  .level-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+  }
+
+  .level-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .level-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .shield {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #1e3a2a, #0d1f15);
+    border: 2px solid var(--green);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 15px rgba(57,255,138,0.2);
+  }
+
+  .level-info { font-family: 'Rajdhani', sans-serif; }
+  .level-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .level-name { font-size: 20px; font-weight: 700; color: var(--green); line-height: 1.1; }
+
+  .xp-total {
+    text-align: right;
+    font-family: 'Rajdhani', sans-serif;
+  }
+  .xp-num { font-size: 26px; font-weight: 700; color: var(--text); }
+  .xp-label { font-size: 11px; color: var(--muted); display: block; }
+
+  .xp-bar-wrap {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .xp-bar {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--green), #00d4ff);
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 0 8px rgba(57,255,138,0.5);
+  }
+
+  .xp-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* STREAK */
+  .streak-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    animation: fadeUp 0.5s ease 0.15s both;
+  }
+
+  .streak-card {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    text-align: center;
+  }
+
+  .streak-card .big { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700; line-height: 1; }
+  .streak-card .lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .streak-card.fire .big { color: #ff6b35; }
+  .streak-card.star .big { color: var(--gold); }
+
+  /* WEEK DOTS */
+  .week-row {
+    display: flex;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    animation: fadeUp 0.5s ease 0.2s both;
+  }
+
+  .week-dot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot-label { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+
+  .dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    border: 2px solid var(--border);
+    background: var(--surface);
+    transition: all 0.3s;
+  }
+
+  .dot.done { background: var(--green-dim); border-color: var(--green); }
+  .dot.today { border-color: var(--blue); background: rgba(74,158,255,0.1); }
+
+  /* SECTION */
+  .section-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    animation: fadeUp 0.5s ease 0.25s both;
+  }
+
+  /* HABIT ITEMS */
+  .habits { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+
+  .habit {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    animation: fadeUp 0.5s ease both;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .habit:active { transform: scale(0.98); }
+  .habit.done { border-color: var(--green-dim); background: rgba(57,255,138,0.04); }
+
+  .habit-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+
+  .habit.done .habit-icon { background: var(--green-dim); border-color: var(--green); }
+
+  .habit-info { flex: 1; }
+  .habit-name { font-size: 15px; font-weight: 500; color: var(--text); transition: color 0.3s; }
+  .habit.done .habit-name { color: var(--green); }
+  .habit-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .habit-xp {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color 0.3s;
+    white-space: nowrap;
+  }
+  .habit.done .habit-xp { color: var(--green); }
+
+  .check {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+  .habit.done .check { background: var(--green); border-color: var(--green); color: #000; }
+
+  /* XP POPUP */
+  .xp-popup {
+    position: fixed;
+    pointer-events: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--green);
+    text-shadow: 0 0 20px rgba(57,255,138,0.8);
+    z-index: 999;
+    opacity: 0;
+    transform: translateY(0);
+    transition: none;
+  }
+
+  .xp-popup.show {
+    animation: popUp 1.2s ease forwards;
+  }
+
+  @keyframes popUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    20% { transform: translateY(-20px) scale(1.2); }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-80px) scale(0.8); }
+  }
+
+  /* RESET BUTTON */
+  .reset-btn {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .reset-btn:hover { border-color: var(--red); color: var(--red); }
+
+  /* LEVEL UP TOAST */
+  .toast {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: linear-gradient(135deg, #1a3a28, #0d2518);
+    border: 1px solid var(--green);
+    border-radius: 20px;
+    padding: 16px 24px;
+    text-align: center;
+    z-index: 1000;
+    transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    box-shadow: 0 0 30px rgba(57,255,138,0.3);
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast-title { font-family: 'Rajdhani', sans-serif; font-size: 18px; font-weight: 700; color: var(--green); }
+  .toast-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  @keyframes fadeDown { from { opacity:0; transform: translateY(-15px); } to { opacity:1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(15px); } to { opacity:1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+<div class="content">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div>
+      <div class="greeting">Dagens plan</div>
+      <div class="name">Sander 💪</div>
+    </div>
+    <div class="date-badge">
+      <span class="day-num" id="dayNum">--</span>
+      <span id="monthName">---</span>
+    </div>
+  </div>
+
+  <!-- LEVEL CARD -->
+  <div class="level-card">
+    <div class="level-top">
+      <div class="level-badge">
+        <div class="shield" id="shieldEmoji">🛡️</div>
+        <div class="level-info">
+          <div class="level-label">Level <span id="levelNum">1</span></div>
+          <div class="level-name" id="levelName">Rookie</div>
+        </div>
+      </div>
+      <div class="xp-total">
+        <div class="xp-num"><span id="xpDisplay">0</span> XP</div>
+        <span class="xp-label">Total point</span>
+      </div>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-bar" id="xpBar" style="width:0%"></div>
+    </div>
+    <div class="xp-info">
+      <span id="xpCurrent">0 XP</span>
+      <span id="xpNext">Næste level: 200 XP</span>
+    </div>
+  </div>
+
+  <!-- STREAK ROW -->
+  <div class="streak-row">
+    <div class="streak-card fire">
+      <div class="big" id="streakCount">0</div>
+      <div class="lbl">🔥 Dage i træk</div>
+    </div>
+    <div class="streak-card star">
+      <div class="big" id="todayXp">0</div>
+      <div class="lbl">⭐ XP i dag</div>
+    </div>
+  </div>
+
+  <!-- WEEK DOTS -->
+  <div class="week-row" id="weekRow"></div>
+
+  <!-- MORNING -->
+  <div class="section-title">🌅 Morgenrutine</div>
+  <div class="habits" id="morning"></div>
+
+  <!-- TRÆNING -->
+  <div class="section-title" style="animation-delay:0.3s">💪 Træning</div>
+  <div class="habits" id="training"></div>
+
+  <!-- SKOLE -->
+  <div class="section-title" style="animation-delay:0.35s">📚 Skole</div>
+  <div class="habits" id="school"></div>
+
+  <!-- AFTEN -->
+  <div class="section-title" style="animation-delay:0.4s">🌙 Aften</div>
+  <div class="habits" id="evening"></div>
+
+  <button class="reset-btn" onclick="resetDay()">↺ Nulstil dagen</button>
+</div>
+
+<!-- XP POPUP -->
+<div class="xp-popup" id="xpPopup"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-title" id="toastTitle"></div>
+  <div class="toast-sub" id="toastSub"></div>
+</div>
+
+<script>
+const HABITS = {
+  morning: [
+    { id:'m1', name:'Stå op til tiden', sub:'Ingen snooze!', xp:30, icon:'⏰' },
+    { id:'m2', name:'Drik et glas vand', sub:'Start kroppen rigtigt', xp:10, icon:'💧' },
+    { id:'m3', name:'5 min frisk luft', sub:'Åbn vinduet eller gå ud', xp:20, icon:'🌿' },
+    { id:'m4', name:'Spis morgenmad', sub:'Giv kroppen brændstof', xp:20, icon:'🍳' },
+  ],
+  training: [
+    { id:'t1', name:'Træn i dag', sub:'30-60 min — du bestemmer', xp:100, icon:'🏋️' },
+    { id:'t2', name:'Opvarmning', sub:'5-10 min før træning', xp:20, icon:'🔥' },
+    { id:'t3', name:'Gå en tur', sub:'Mindst 15 min', xp:40, icon:'🚶' },
+    { id:'t4', name:'Stræk ud', sub:'Efter træning', xp:20, icon:'🧘' },
+  ],
+  school: [
+    { id:'s1', name:'Lav lektier', sub:'Mindst 20 min fokus', xp:60, icon:'📖' },
+    { id:'s2', name:'Tjek dagens opgaver', sub:'Hvad skal laves?', xp:15, icon:'📋' },
+    { id:'s3', name:'Ingen skærm under lektier', sub:'Fuld fokus', xp:30, icon:'📵' },
+  ],
+  evening: [
+    { id:'e1', name:'Læg telefonen fra kl. 22', sub:'Bedre søvn', xp:30, icon:'📴' },
+    { id:'e2', name:'Planlæg morgendagen', sub:'2 min — hvad sker i morgen?', xp:20, icon:'📅' },
+    { id:'e3', name:'I seng inden kl. 23', sub:'Kroppen har brug for hvile', xp:40, icon:'🛏️' },
+  ]
+};
+
+const LEVELS = [
+  { name:'Rookie', xp:0, emoji:'🛡️' },
+  { name:'Bronze', xp:200, emoji:'🥉' },
+  { name:'Sølv', xp:500, emoji:'🥈' },
+  { name:'Guld', xp:1000, emoji:'🥇' },
+  { name:'Platin', xp:2000, emoji:'💎' },
+  { name:'Elite', xp:4000, emoji:'⚡' },
+  { name:'Titan', xp:7000, emoji:'👑' },
+  { name:'Mythic', xp:12000, emoji:'🌟' },
+];
+
+const DAYS = ['Sø','Ma','Ti','On','To','Fr','Lø'];
+const MONTHS = ['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
+
+let state = JSON.parse(localStorage.getItem('sanderState') || 'null') || {
+  xp: 0,
+  streak: 0,
+  lastDate: null,
+  todayXp: 0,
+  done: {},
+  weekDone: {}
+};
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+}
+
+function checkNewDay() {
+  const today = todayKey();
+  if (state.lastDate !== today) {
+    // Check streak
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate()-1);
+    const yKey = `${yesterday.getFullYear()}-${yesterday.getMonth()}-${yesterday.getDate()}`;
+    if (state.lastDate === yKey) {
+      state.streak++;
+    } else if (state.lastDate !== today) {
+      state.streak = 0;
+    }
+    state.lastDate = today;
+    state.done = {};
+    state.todayXp = 0;
+  }
+}
+
+function getLevel(xp) {
+  let lvl = LEVELS[0];
+  let idx = 0;
+  for (let i = 0; i < LEVELS.length; i++) {
+    if (xp >= LEVELS[i].xp) { lvl = LEVELS[i]; idx = i; }
+  }
+  return { ...lvl, idx };
+}
+
+function updateUI() {
+  const lvl = getLevel(state.xp);
+  const nextLvl = LEVELS[lvl.idx + 1];
+
+  document.getElementById('levelNum').textContent = lvl.idx + 1;
+  document.getElementById('levelName').textContent = lvl.name;
+  document.getElementById('shieldEmoji').textContent = lvl.emoji;
+  document.getElementById('xpDisplay').textContent = state.xp.toLocaleString();
+  document.getElementById('streakCount').textContent = state.streak;
+  document.getElementById('todayXp').textContent = state.todayXp;
+
+  const xpInLevel = state.xp - lvl.xp;
+  const xpNeeded = nextLvl ? nextLvl.xp - lvl.xp : 1;
+  const pct = nextLvl ? Math.min(100, (xpInLevel / xpNeeded) * 100) : 100;
+
+  document.getElementById('xpBar').style.width = pct + '%';
+  document.getElementById('xpCurrent').textContent = xpInLevel + ' XP';
+  document.getElementById('xpNext').textContent = nextLvl ? `Næste: ${nextLvl.name} (${nextLvl.xp - state.xp} XP)` : '🌟 MAX LEVEL!';
+
+  // Date
+  const now = new Date();
+  document.getElementById('dayNum').textContent = now.getDate();
+  document.getElementById('monthName').textContent = MONTHS[now.getMonth()];
+
+  // Week dots
+  const wr = document.getElementById('weekRow');
+  wr.innerHTML = '';
+  const today = now.getDay();
+  for (let i = 0; i < 7; i++) {
+    const d = document.createElement('div');
+    d.className = 'week-dot';
+    const wk = todayKey() + '-' + i;
+    const isDone = state.weekDone[wk];
+    const isToday = i === today;
+    d.innerHTML = `<span class="dot-label">${DAYS[i]}</span><div class="dot${isDone?' done':''}${isToday&&!isDone?' today':''}">
+      ${isDone ? '✓' : isToday ? '●' : ''}</div>`;
+    wr.appendChild(d);
+  }
+}
+
+function renderHabits() {
+  Object.entries(HABITS).forEach(([cat, habits], ci) => {
+    const container = document.getElementById(cat);
+    container.innerHTML = '';
+    habits.forEach((h, hi) => {
+      const div = document.createElement('div');
+      div.className = 'habit' + (state.done[h.id] ? ' done' : '');
+      div.style.animationDelay = (0.28 + ci*0.05 + hi*0.04) + 's';
+      div.innerHTML = `
+        <div class="habit-icon">${h.icon}</div>
+        <div class="habit-info">
+          <div class="habit-name">${h.name}</div>
+          <div class="habit-sub">${h.sub}</div>
+        </div>
+        <div class="habit-xp">+${h.xp} XP</div>
+        <div class="check">${state.done[h.id] ? '✓' : ''}</div>
+      `;
+      div.addEventListener('click', () => toggleHabit(h, div));
+      container.appendChild(div);
+    });
+  });
+}
+
+function toggleHabit(h, el) {
+  const wasLevelBefore = getLevel(state.xp).idx;
+
+  if (state.done[h.id]) {
+    state.done[h.id] = false;
+    state.xp = Math.max(0, state.xp - h.xp);
+    state.todayXp = Math.max(0, state.todayXp - h.xp);
+    el.classList.remove('done');
+    el.querySelector('.check').textContent = '';
+    el.querySelector('.habit-icon').style.background = '';
+  } else {
+    state.done[h.id] = true;
+    state.xp += h.xp;
+    state.todayXp += h.xp;
+    el.classList.add('done');
+    el.querySelector('.check').textContent = '✓';
+    showXpPopup(el, h.xp);
+
+    // Mark today in week
+    const today = new Date().getDay();
+    state.weekDone[todayKey() + '-' + today] = true;
+  }
+
+  save();
+  updateUI();
+
+  const newLevel = getLevel(state.xp).idx;
+  if (!state.done[h.id] === false && newLevel > wasLevelBefore) {
+    showLevelUp(LEVELS[newLevel]);
+  }
+}
+
+function showXpPopup(el, xp) {
+  const popup = document.getElementById('xpPopup');
+  const rect = el.getBoundingClientRect();
+  popup.textContent = '+' + xp + ' XP';
+  popup.style.left = (rect.right - 60) + 'px';
+  popup.style.top = rect.top + 'px';
+  popup.classList.remove('show');
+  void popup.offsetWidth;
+  popup.classList.add('show');
+}
+
+function showLevelUp(lvl) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastTitle').textContent = lvl.emoji + ' LEVEL UP! ' + lvl.name;
+  document.getElementById('toastSub').textContent = 'Tillykke Sander! Du er nu level ' + (LEVELS.indexOf(lvl)+1);
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function resetDay() {
+  if (!confirm('Nulstil dagen og fjern dagens XP?')) return;
+  Object.keys(state.done).forEach(k => {
+    if (state.done[k]) {
+      const allH = [...HABITS.morning,...HABITS.training,...HABITS.school,...HABITS.evening];
+      const h = allH.find(x => x.id === k);
+      if (h) state.xp = Math.max(0, state.xp - h.xp);
+    }
+  });
+  state.done = {};
+  state.todayXp = 0;
+  save();
+  renderHabits();
+  updateUI();
+}
+
+function save() {
+  localStorage.setItem('sanderState', JSON.stringify(state));
+}
+
+checkNewDay();
+updateUI();
+renderHabits();
+</script>
+</body>
+</html>
